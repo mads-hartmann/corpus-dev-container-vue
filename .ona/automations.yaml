@@ -1,0 +1,40 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Install npm dependencies for the project.
+    command: |
+      npm install
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Type-check and build the production bundle.
+    command: |
+      npm run build
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+  test:
+    name: Unit tests
+    description: Run the Vitest unit test suite.
+    command: |
+      npm run test:unit run
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+services:
+  dev-server:
+    name: Vite Dev Server
+    description: Run the Vite development server with hot reload.
+    commands:
+      start: |
+        npm run dev
+      ready: |
+        curl -sf http://localhost:5173
