@@ -1,0 +1,39 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Install npm dependencies for the project.
+    command: |
+      npm install
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Type-check and build the production bundle.
+    command: |
+      npm run build
+    dependsOn:
+      - installDeps
+    triggeredBy:
+      - manual
+
+services:
+  dev-server:
+    name: Vite Dev Server
+    description: Run the Vite development server with hot-reload.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 5173 --dont-wait --admission creator_only --name "Vite Dev Server"
+        until HOST=$(ona environment port get 5173 -f URL 2>/dev/null | cut -c 9-) && [ -n "$HOST" ]; do
+          echo "Waiting for port 5173 to be exposed..."
+          sleep 1
+        done
+        export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$HOST"
+        npm run dev -- --host 0.0.0.0 --port 5173
+      ready: |
+        curl -sf http://localhost:5173 > /dev/null
