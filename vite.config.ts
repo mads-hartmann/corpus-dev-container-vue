@@ -15,4 +15,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
+  server: {
+    // Allow extra dev-server hosts (e.g. Ona's forwarded-port URL) via env var.
+    allowedHosts: process.env.VITE_ALLOWED_HOSTS?.split(',') ?? undefined,
+  },
 })

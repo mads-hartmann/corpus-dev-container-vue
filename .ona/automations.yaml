@@ -1,0 +1,53 @@
+tasks:
+  installDeps:
+    name: Install dependencies
+    description: Install npm dependencies.
+    command: |
+      npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    description: Type-check and build the production bundle.
+    command: |
+      npm run build
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+  test:
+    name: Test
+    description: Run unit tests with Vitest.
+    command: |
+      npm run test:unit -- --run
+    triggeredBy:
+      - manual
+    dependsOn:
+      - installDeps
+
+services:
+  dev-server:
+    name: Vite Dev Server
+    description: Run the Vite development server.
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
+    commands:
+      start: |
+        ona environment port open 5173 --dont-wait --admission creator_only --name "Vite Dev Server"
+        # Wait for the forwarded-port URL, then allow its runner domain (and all
+        # subdomains) so Vite's host-header check passes for Ona's preview URL.
+        for i in $(seq 1 30); do
+          url="$(ona environment port list -o json | jq -r '.[] | select(.port == 5173) | .url')"
+          [ -n "$url" ] && break
+          sleep 1
+        done
+        host="$(printf '%s' "$url" | sed -E 's#^https?://##')"
+        export VITE_ALLOWED_HOSTS=".${host#*.}"
+        npm run dev -- --host 0.0.0.0 --port 5173
+      ready: |
+        curl -sf http://localhost:5173 > /dev/null
