@@ -15,4 +15,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
+  server: {
+    host: true,
+    // Allow the Ona forwarded-port host so the dev server is reachable
+    // through Ona's port forwarding (Vite blocks unknown Host headers by default).
+    allowedHosts: true,
+  },
 })
