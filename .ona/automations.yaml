@@ -1,0 +1,29 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build application
+    command: npm run build
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  vite:
+    name: vite
+    commands:
+      start: |
+        gitpod environment port open 5173 --dont-wait --admission creator_only --name vite
+        export __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS="$(gitpod environment port get 5173 -f URL | cut -c 9-)"
+        npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
+      ready: curl --fail --silent http://localhost:5173 >/dev/null
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
