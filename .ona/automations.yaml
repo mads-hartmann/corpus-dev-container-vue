@@ -1,0 +1,30 @@
+tasks:
+  install-dependencies:
+    name: Install dependencies
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+
+  build:
+    name: Build
+    command: npm run build
+    dependsOn:
+      - install-dependencies
+    triggeredBy:
+      - manual
+
+services:
+  vite:
+    name: vite
+    description: Vue development server
+    commands:
+      start: |
+        npm run dev -- --host 0.0.0.0 &
+        ona environment port open 5173 --dont-wait --admission creator_only --name vite
+        wait
+      ready: curl -sf http://localhost:5173
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
