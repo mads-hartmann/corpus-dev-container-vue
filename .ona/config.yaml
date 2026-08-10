@@ -1,0 +1,28 @@
+tasks:
+  install:
+    name: Install dependencies
+    command: npm ci
+    triggeredBy:
+      - manual
+      - postDevcontainerStart
+      - prebuild
+  build:
+    name: Build
+    command: npm run build
+    dependsOn:
+      - install
+    triggeredBy:
+      - manual
+
+services:
+  dev:
+    name: Vite dev server
+    commands:
+      start: >-
+        npm run dev -- --host 0.0.0.0 &
+        ona environment port open 5173 --dont-wait --admission creator_only --name dev;
+        wait
+      ready: curl -sf http://localhost:5173
+    triggeredBy:
+      - manual
+      - postEnvironmentStart
